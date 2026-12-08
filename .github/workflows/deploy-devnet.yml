@@ -1,0 +1,38 @@
+name: Build and Deploy Anchor to Devnet
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'programs/trust_fund/**'
+      - '.github/workflows/deploy-devnet.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Solana & Anchor
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSfL https://solana-install.solana.workers.dev | bash
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
+          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+          echo "$HOME/.avm/bin" >> $GITHUB_PATH
+
+      - name: Configure Devnet Wallet
+        run: |
+          mkdir -p ~/.config/solana
+          echo "${{ secrets.SOLANA_KEYPAIR_B64 }}" | base64 -d > ~/.config/solana/id.json
+          solana config set --url devnet
+          solana address
+          solana balance
+
+      - name: Sync Program ID, Build & Deploy
+        working-directory: programs/trust_fund
+        run: |
+          anchor keys sync
+          anchor build
+          anchor deploy --provider.cluster devnet
+          echo "=== DEPLOYED PROGRAM ID ==="
+          solana address -k target/deploy/trust_fund-keypair.json
