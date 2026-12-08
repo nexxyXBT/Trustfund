@@ -13,12 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Solana & Anchor
-        run: |
-          curl --proto '=https' --tlsv1.2 -sSfL https://solana-install.solana.workers.dev | bash
-          echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
-          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
-          echo "$HOME/.avm/bin" >> $GITHUB_PATH
+      - name: Setup Solana & Anchor (Prebuilt + Cached)
+        uses: solana-foundation/github-actions/setup-all@main
+        with:
+          solana_version: "1.18.17"
+          anchor_version: "0.30.1"
 
       - name: Configure Devnet Wallet
         run: |
@@ -31,8 +30,6 @@ jobs:
       - name: Sync Program ID, Build & Deploy
         working-directory: programs/trust_fund
         run: |
-          avm install 0.30.1
-          avm use 0.30.1
           rm -f Cargo.lock
           anchor keys sync
           cargo generate-lockfile
@@ -42,3 +39,4 @@ jobs:
           anchor deploy --provider.cluster devnet
           echo "=== DEPLOYED PROGRAM ID ==="
           solana address -k target/deploy/trust_fund-keypair.json
+          
