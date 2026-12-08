@@ -13,11 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Solana & Anchor (Prebuilt + Cached)
-        uses: solana-foundation/github-actions/setup-all@main
-        with:
-          solana_version: "1.18.17"
-          anchor_version: "0.30.1"
+      - name: Install Prebuilt Solana & Anchor (~15s)
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v1.18.17/install)"
+          mkdir -p ~/.local/share/solana/install/active_release/bin
+          curl -sSfL https://github.com/coral-xyz/anchor/releases/download/v0.30.1/anchor-0.30.1-x86_64-unknown-linux-gnu -o ~/.local/share/solana/install/active_release/bin/anchor
+          chmod +x ~/.local/share/solana/install/active_release/bin/anchor
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
 
       - name: Configure Devnet Wallet
         run: |
@@ -39,4 +41,3 @@ jobs:
           anchor deploy --provider.cluster devnet
           echo "=== DEPLOYED PROGRAM ID ==="
           solana address -k target/deploy/trust_fund-keypair.json
-          
