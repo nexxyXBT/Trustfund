@@ -33,9 +33,12 @@ jobs:
         run: |
           avm install 0.30.1
           avm use 0.30.1
+          rm -f Cargo.lock
           anchor keys sync
+          cargo generate-lockfile
+          cargo update -p solana-program --precise 1.18.17 || true
+          sed -i 's/^version = 4/version = 3/' Cargo.lock
           anchor build
           anchor deploy --provider.cluster devnet
           echo "=== DEPLOYED PROGRAM ID ==="
           solana address -k target/deploy/trust_fund-keypair.json
-          
