@@ -32,7 +32,7 @@ jobs:
         run: |
           rm -f Cargo.lock
           anchor keys sync
-          anchor build --no-idl -- --tools-version v1.52
+          anchor build --no-idl -- --tools-version v1.52 --arch v0
           anchor deploy --provider.cluster devnet
           echo "=== DEPLOYED PROGRAM ID ==="
           solana address -k target/deploy/trust_fund-keypair.json
